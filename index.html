@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Last Effort</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-obsidian: #08070d;
+      --rose-accent: #a8556f;
+      --amber-accent: #c89b6e;
+      --rose-soft: #e6b8c4;
+      --amber-soft: #f0d7b8;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(168, 85, 111, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(200, 155, 110, 0.16) 0%, transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(168, 85, 111, 0.12) 0%, transparent 48%),
+        linear-gradient(180deg, #0b0912 0%, #08070d 45%, #06050a 100%);
+      color: #f5f1ec;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .font-serif-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Subtle CSS film-grain overlay */
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Glassmorphism surfaces */
+    .glass {
+      background: rgba(19, 16, 26, 0.56);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 240, 232, 0.08);
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 245, 238, 0.06);
+    }
+
+    .glass-strong {
+      background: rgba(14, 12, 20, 0.90);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      border: 1px solid rgba(255, 240, 232, 0.11);
+      box-shadow: 0 32px 84px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 245, 238, 0.08);
+    }
+
+    /* Ambient drifting orbs */
+    @keyframes driftSlowA {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(34px, -26px) scale(1.07); }
+    }
+    @keyframes driftSlowB {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-38px, 30px) scale(1.05); }
+    }
+    .orb-a { animation: driftSlowA 26s ease-in-out infinite; }
+    .orb-b { animation: driftSlowB 30s ease-in-out infinite; }
+
+    /* Nav active underline */
+    .nav-tab {
+      position: relative;
+      transition: color 0.25s ease;
+    }
+    .nav-tab::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: 2px;
+      width: 0;
+      height: 1.5px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, var(--rose-soft), var(--amber-soft));
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 999px;
+    }
+    .nav-tab.active {
+      color: #fff8f3;
+    }
+    .nav-tab.active::after {
+      width: 56%;
+    }
+
+    /* Polaroid gallery cards */
+    .masonry-grid {
+      column-count: 1;
+      column-gap: 1.75rem;
+    }
+    @media (min-width: 640px) {
+      .masonry-grid { column-count: 2; }
+    }
+    @media (min-width: 1024px) {
+      .masonry-grid { column-count: 3; }
+    }
+    .masonry-item {
+      break-inside: avoid;
+      margin-bottom: 1.75rem;
+    }
+
+    .polaroid-card {
+      background: linear-gradient(160deg, #faf6f1 0%, #ede6dd 100%);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.35);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease;
+    }
+    @media (hover: hover) {
+      .polaroid-card:hover {
+        transform: translateY(-6px) rotate(0deg) scale(1.01) !important;
+        box-shadow: 0 30px 64px rgba(0, 0, 0, 0.68), 0 0 36px rgba(200, 155, 110, 0.22);
+      }
+    }
+
+    .film-date {
+      font-family: 'Courier New', monospace;
+      letter-spacing: 0.08em;
+      color: #9e6b50;
+    }
+
+    /* Envelope / stationery letter cards */
+    .letter-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(155deg, rgba(28, 22, 34, 0.72) 0%, rgba(16, 13, 22, 0.82) 100%);
+      border: 1px solid rgba(255, 232, 220, 0.09);
+      transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .letter-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(240, 215, 184, 0.06) 50%, transparent 70%);
+      transform: translateX(-120%);
+      transition: transform 0.85s ease;
+      pointer-events: none;
+    }
+    .letter-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(230, 184, 196, 0.32);
+      box-shadow: 0 22px 46px rgba(0, 0, 0, 0.5), 0 0 28px rgba(168, 85, 111, 0.14);
+    }
+    .letter-card:hover::before {
+      transform: translateX(120%);
+    }
+
+    /* Corner flourishes for Last Message keepsake */
+    .flourish {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-color: rgba(240, 215, 184, 0.38);
+      pointer-events: none;
+    }
+    .flourish-tl { top: 18px; left: 18px; border-top: 1px solid; border-left: 1px solid; }
+    .flourish-tr { top: 18px; right: 18px; border-top: 1px solid; border-right: 1px solid; }
+    .flourish-bl { bottom: 18px; left: 18px; border-bottom: 1px solid; border-left: 1px solid; }
+    .flourish-br { bottom: 18px; right: 18px; border-bottom: 1px solid; border-right: 1px solid; }
+
+    /* Wax seal emblem */
+    .wax-seal {
+      background: radial-gradient(circle at 32% 30%, #c86d85 0%, #8e3b54 58%, #5e2235 100%);
+      box-shadow: 0 10px 26px rgba(142, 59, 84, 0.45), inset 0 2px 4px rgba(255, 220, 228, 0.28), inset 0 -3px 6px rgba(35, 8, 18, 0.5);
+    }
+
+    /* Typewriter cursor */
+    .tw-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      background: var(--amber-soft);
+      margin-left: 3px;
+      vertical-align: -0.14em;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* Wrong password shake */
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shakeX 0.42s ease-in-out;
+    }
+
+    /* Dropzone highlight */
+    .drop-active {
+      border-color: rgba(240, 215, 184, 0.8) !important;
+      background: rgba(200, 155, 110, 0.1) !important;
+    }
+
+    /* Owner-mode conditional display */
+    .owner-only { display: none; }
+    .owner-only-inline { display: none; }
+    .owner-only-block { display: none; }
+    body.is-owner .owner-only { display: flex; }
+    body.is-owner .owner-only-inline { display: inline-flex; }
+    body.is-owner .owner-only-block { display: block; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 240, 232, 0.14); border-radius: 999px; }
+  </style>
+</head>
+<body class="relative selection:bg-rose-300/25 selection:text-rose-100">
+  <!-- Film Grain Overlay -->
+  <div class="film-grain"></div>
+
+  <!-- Ambient Background Layers -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <div class="orb-a absolute -top-28 -left-24 w-[26rem] h-[26rem] sm:w-[42rem] sm:h-[42rem] rounded-full bg-[#a8556f]/15 blur-[130px]"></div>
+    <div class="orb-b absolute -bottom-32 -right-24 w-[28rem] h-[28rem] sm:w-[46rem] sm:h-[46rem] rounded-full bg-[#c89b6e]/12 blur-[140px]"></div>
+    <canvas id="stardust-canvas" class="absolute inset-0 w-full h-full"></canvas>
+  </div>
+
+  <!-- Ember Canvas Overlay (used when releasing the Last Message) -->
+  <canvas id="ember-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-40"></canvas>
+
+  <!-- Cinematic Full-Screen Visitor Entry Lock Screen -->
+  <div id="visitor-gate" class="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-[#07060b]/95 backdrop-blur-2xl transition-opacity duration-700">
+    <div id="visitor-gate-card" class="glass-strong relative w-full max-w-md rounded-[2rem] p-8 sm:p-10 text-center space-y-6 overflow-hidden">
+      <span class="flourish flourish-tl rounded-tl-sm"></span>
+      <span class="flourish flourish-tr rounded-tr-sm"></span>
+      <span class="flourish flourish-bl rounded-bl-sm"></span>
+      <span class="flourish flourish-br rounded-br-sm"></span>
+
+      <div class="w-14 h-14 mx-auto rounded-full wax-seal flex items-center justify-center">
+        <svg class="w-6 h-6 text-rose-100" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
+        </svg>
+      </div>
+
+      <div class="space-y-2">
+        <p class="text-[11px] uppercase tracking-[0.28em] text-[#e6b8c4]/80">Private Memory Space</p>
+        <h1 class="font-display text-4xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-b from-[#fffaf5] via-[#f5e6dc] to-[#cfa89c]">Last Effort</h1>
+        <p class="font-serif-editorial italic text-lg text-zinc-300/85">Enter our date to open.</p>
+      </div>
+
+      <form id="visitor-form" class="space-y-4">
+        <input id="visitor-pw-input" type="password" inputmode="numeric" autocomplete="off" placeholder="••••••"
+               class="w-full text-center tracking-[0.35em] text-lg rounded-2xl bg-white/[0.05] border border-white/15 focus:border-[#f0d7b8]/60 focus:outline-none py-3.5 px-4 text-zinc-100 placeholder:text-zinc-500 placeholder:tracking-[0.25em]">
+        <p id="visitor-pw-error" class="hidden text-xs text-rose-300"></p>
+        <button type="submit"
+                class="w-full py-3 rounded-full bg-gradient-to-r from-[#e6b8c4] to-[#f0d7b8] text-zinc-950 font-medium text-sm hover:opacity-95 transition-opacity shadow-lg shadow-rose-950/35">
+          Open Memory Space
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Shell -->
+  <div id="app-shell" class="relative z-10 min-h-screen flex flex-col">
+    <!-- Top Navigation Bar -->
+    <nav class="sticky top-0 z-30 border-b border-white/[0.07] bg-[#0a0810]/80 backdrop-blur-xl">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <button type="button" data-scroll-top class="font-display text-xl text-zinc-50 tracking-tight hover:text-amber-100 transition-colors">
+          Last Effort
+        </button>
+        <div class="hidden sm:flex items-center gap-6 text-xs">
+          <button type="button" data-nav="gallery" class="nav-tab active py-1 text-zinc-300">Gallery</button>
+          <button type="button" data-nav="letters" class="nav-tab py-1 text-zinc-300">Unsaid Letters</button>
+          <button type="button" data-nav="final" class="nav-tab py-1 text-zinc-300">Last Message</button>
+        </div>
+        <button id="btn-owner-toggle" type="button" class="px-3.5 py-1.5 rounded-full glass text-xs text-zinc-200 hover:bg-white/10 transition-all inline-flex items-center gap-1.5">
+          <svg id="owner-lock-icon" class="w-3.5 h-3.5 text-amber-200" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+          </svg>
+          <span id="owner-lock-label">Owner</span>
+        </button>
+      </div>
+      <!-- Mobile Quick Nav Strip -->
+      <div class="sm:hidden flex items-center justify-center gap-5 px-4 pb-2.5 text-xs">
+        <button type="button" data-nav="gallery" class="nav-tab active py-1 text-zinc-300">Gallery</button>
+        <button type="button" data-nav="letters" class="nav-tab py-1 text-zinc-300">Unsaid Letters</button>
+        <button type="button" data-nav="final" class="nav-tab py-1 text-zinc-300">Last Message</button>
+      </div>
+    </nav>
+
+    <!-- Floating / Sticky Owner Toolbar (visible only when unlocked) -->
+    <div id="owner-toolbar" class="owner-only sticky top-[6.25rem] sm:top-16 z-20 border-b border-rose-200/15 bg-[#19111d]/90 backdrop-blur-xl">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center gap-2 overflow-x-auto w-full">
+        <span class="px-2.5 py-1 rounded-full text-[10px] uppercase tracking-wider bg-rose-300/15 text-rose-200 border border-rose-200/25 shrink-0">Owner Mode</span>
+        <button type="button" id="tb-add-photo" class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#e6b8c4] to-[#f0d7b8] text-zinc-950 font-medium text-xs shrink-0 hover:opacity-95 transition-opacity">+ Add Photos</button>
+        <button type="button" id="tb-add-letter" class="px-3.5 py-1.5 rounded-full glass text-zinc-100 text-xs shrink-0 hover:bg-white/10 transition-all">+ Write Letter</button>
+        <button type="button" id="tb-edit-final" class="px-3.5 py-1.5 rounded-full glass text-zinc-200 text-xs shrink-0 hover:bg-white/10 transition-all">Edit Last Message</button>
+        <button type="button" id="tb-edit-header" class="px-3.5 py-1.5 rounded-full glass text-zinc-200 text-xs shrink-0 hover:bg-white/10 transition-all">Edit Header</button>
+        <button type="button" id="tb-change-visitor-pw" class="px-3.5 py-1.5 rounded-full glass text-zinc-200 text-xs shrink-0 hover:bg-white/10 transition-all">Visitor Password</button>
+        <button type="button" id="tb-change-pw" class="px-3.5 py-1.5 rounded-full glass text-zinc-200 text-xs shrink-0 hover:bg-white/10 transition-all">Owner Password</button>
+        <button type="button" id="tb-lock" class="px-3.5 py-1.5 rounded-full border border-rose-300/25 text-rose-200 text-xs shrink-0 hover:bg-rose-400/15 transition-all ml-auto">Lock</button>
+      </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 flex-1">
+      <!-- Cinematic Hero Section -->
+      <section class="pt-14 sm:pt-20 pb-14 sm:pb-18 text-center flex flex-col items-center">
+        <div class="inline-flex items-center gap-3 text-[11px] uppercase tracking-[0.28em] text-[#e6b8c4]/80 mb-5">
+          <span class="w-8 h-px bg-gradient-to-r from-transparent to-[#e6b8c4]/60"></span>
+          <span>An Archive of Us</span>
+          <span class="w-8 h-px bg-gradient-to-l from-transparent to-[#e6b8c4]/60"></span>
+        </div>
+
+        <h1 id="hero-title" class="font-display text-5xl sm:text-7xl md:text-[5.25rem] font-normal tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-[#fffaf5] via-[#f5e6dc] to-[#cfa89c] leading-[1.08] mb-5">
+          Last Effort
+        </h1>
+
+        <p id="hero-subtitle" class="font-serif-editorial italic text-xl sm:text-2xl text-zinc-300/90 max-w-2xl leading-relaxed font-normal mb-7">
+          A quiet space for the photos, memories, and unsaid feelings I never got to hand you.
+        </p>
+
+        <!-- Live Memory Counter Pill -->
+        <div id="memory-stats" class="glass rounded-full px-5 py-2 text-xs tracking-wide text-amber-100/90 inline-flex items-center gap-2.5 mb-8">
+          <span class="w-1.5 h-1.5 rounded-full bg-rose-300/80"></span>
+          <span id="memory-stats-text">0 Photos • 0 Unsaid Letters</span>
+        </div>
+
+        <!-- Quick-Nav Pills -->
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button type="button" data-nav="gallery"
+                  class="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#e6b8c4]/90 to-[#f0d7b8]/90 text-zinc-950 font-medium text-xs sm:text-sm hover:from-[#f0c8d2] hover:to-[#f7e3c9] transition-all shadow-lg shadow-rose-950/35">
+            Gallery
+          </button>
+          <button type="button" data-nav="letters"
+                  class="px-6 py-2.5 rounded-full glass text-zinc-100 text-xs sm:text-sm hover:bg-white/10 transition-all">
+            Unsaid Letters
+          </button>
+          <button type="button" data-nav="final"
+                  class="px-6 py-2.5 rounded-full glass text-zinc-100 text-xs sm:text-sm hover:bg-white/10 transition-all">
+            Last Message
+          </button>
+        </div>
+      </section>
+
+      <!-- Divider -->
+      <div class="h-px w-full bg-gradient-to-r from-transparent via-white/12 to-transparent my-4"></div>
+
+      <!-- Gallery Section -->
+      <section id="section-gallery" class="py-14 sm:py-16 space-y-8 scroll-mt-24">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.24em] text-[#c89b6e]/85 mb-1.5">Captured Frames</p>
+            <h2 class="font-display text-3xl sm:text-4xl text-zinc-50">Memory Library</h2>
+          </div>
+          <button type="button" data-open-add="photo"
+                  class="owner-only-inline items-center gap-1.5 px-4 py-2 rounded-full glass text-xs text-amber-100 hover:bg-white/10 transition-all self-start sm:self-auto">
+            + Add Photos
+          </button>
+        </div>
+
+        <!-- Photo Library Category Filter Tabs -->
+        <div id="photo-filters" class="flex flex-wrap items-center gap-2"></div>
+
+        <div id="gallery-container"></div>
+      </section>
+
+      <!-- Divider -->
+      <div class="h-px w-full bg-gradient-to-r from-transparent via-white/12 to-transparent my-4"></div>
+
+      <!-- Unsaid Letters Section -->
+      <section id="section-letters" class="py-14 sm:py-16 space-y-8 scroll-mt-24">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.24em] text-[#e6b8c4]/85 mb-1.5">Words Kept Quiet</p>
+            <h2 class="font-display text-3xl sm:text-4xl text-zinc-50">Unsaid Letters</h2>
+          </div>
+          <button type="button" data-open-add="letter"
+                  class="owner-only-inline items-center gap-1.5 px-4 py-2 rounded-full glass text-xs text-rose-100 hover:bg-white/10 transition-all self-start sm:self-auto">
+            + Write Letter
+          </button>
+        </div>
+
+        <!-- Tag Filter Chips -->
+        <div id="letter-filters" class="flex flex-wrap items-center gap-2"></div>
+
+        <!-- Letters Grid -->
+        <div id="letters-container"></div>
+      </section>
+
+      <!-- Divider -->
+      <div class="h-px w-full bg-gradient-to-r from-transparent via-white/12 to-transparent my-4"></div>
+
+      <!-- Closing Last Message Keepsake Section -->
+      <section id="section-final" class="py-16 sm:py-22 flex flex-col items-center scroll-mt-24">
+        <div class="text-center mb-8">
+          <p class="text-[11px] uppercase tracking-[0.26em] text-[#c89b6e]/85 mb-1.5">Before You Go</p>
+          <h2 class="font-display text-3xl sm:text-4xl text-zinc-50">Last Message</h2>
+        </div>
+
+        <div id="keepsake-card" class="relative w-full max-w-2xl glass rounded-[2rem] p-8 sm:p-14 text-center transition-all duration-700 overflow-hidden">
+          <!-- Delicate corner flourishes -->
+          <span class="flourish flourish-tl rounded-tl-sm"></span>
+          <span class="flourish flourish-tr rounded-tr-sm"></span>
+          <span class="flourish flourish-bl rounded-bl-sm"></span>
+          <span class="flourish flourish-br rounded-br-sm"></span>
+
+          <!-- Wax seal emblem -->
+          <div class="w-14 h-14 mx-auto mb-6 rounded-full wax-seal flex items-center justify-center">
+            <svg class="w-6 h-6 text-rose-100" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+            </svg>
+          </div>
+
+          <h3 id="final-heading" class="font-display text-2xl sm:text-4xl text-zinc-50 mb-6">If you ever read this</h3>
+
+          <p id="final-body" class="font-serif-editorial italic text-xl sm:text-2xl text-zinc-200/90 leading-relaxed whitespace-pre-wrap max-w-xl mx-auto">Thank you for every ordinary day that turned into a memory I still carry softly. I built this quiet corner not to pull you back, only so the gratitude and words left unsaid would have somewhere gentle to rest.</p>
+
+          <div class="mt-9 pt-6 border-t border-white/10 flex flex-col items-center gap-1">
+            <span id="final-signoff" class="font-display italic text-xl text-[#f0d7b8]">Always wishing you peace,</span>
+            <span id="final-date" class="text-xs tracking-wider text-zinc-400"></span>
+          </div>
+
+          <!-- Interactive Keepsake Actions -->
+          <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <button id="btn-seal-close" type="button"
+                    class="px-5 py-2.5 rounded-full glass text-xs sm:text-sm text-amber-100 hover:bg-white/10 transition-all">
+              Seal &amp; Hold Close
+            </button>
+            <button id="btn-release-embers" type="button"
+                    class="px-5 py-2.5 rounded-full border border-rose-300/30 bg-rose-400/10 hover:bg-rose-400/20 text-xs sm:text-sm text-rose-100 transition-all">
+              Release as Embers
+            </button>
+            <button id="btn-restore-keepsake" type="button"
+                    class="hidden px-5 py-2.5 rounded-full glass text-xs sm:text-sm text-zinc-200 hover:bg-white/10 transition-all">
+              Read Again
+            </button>
+          </div>
+
+          <div class="owner-only justify-center mt-5">
+            <button type="button" id="btn-edit-final-inline" class="text-xs text-amber-200/80 hover:text-amber-200 underline underline-offset-4">
+              Edit this Last Message
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-8 border-t border-white/[0.06] py-8 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+        <span class="font-serif-editorial italic text-sm text-zinc-400">Last Effort — kept gently in midnight &amp; amber.</span>
+        <div class="flex items-center gap-2">
+          <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-300/80"></span>
+          <span id="sync-label">Connecting...</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Owner Password Modal -->
+  <div id="password-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div id="password-card" class="glass-strong w-full max-w-sm rounded-3xl p-7 text-center space-y-5 relative">
+      <button id="btn-close-pw" type="button" aria-label="Close modal"
+              class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/15 flex items-center justify-center text-zinc-400 hover:text-white transition-all">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="w-12 h-12 mx-auto rounded-full wax-seal flex items-center justify-center text-rose-100">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+        </svg>
+      </div>
+
+      <div>
+        <h3 id="pw-modal-title" class="font-display text-2xl text-zinc-50">Owner Access</h3>
+        <p id="pw-modal-desc" class="text-xs text-zinc-400 mt-1.5">Enter your password to manage photos and letters.</p>
+      </div>
+
+      <form id="pw-form" class="space-y-3.5">
+        <input id="pw-input" type="password" autocomplete="off" placeholder="Enter password"
+               class="w-full text-center tracking-[0.28em] text-base rounded-2xl bg-white/[0.05] border border-white/15 focus:border-[#f0d7b8]/60 focus:outline-none py-3 px-4 text-zinc-100 placeholder:text-zinc-500 placeholder:tracking-normal">
+        <p id="pw-error" class="hidden text-xs text-rose-300"></p>
+        <button id="pw-submit-btn" type="submit"
+                class="w-full py-2.5 rounded-full bg-gradient-to-r from-[#e6b8c4] to-[#f0d7b8] text-zinc-950 font-medium text-sm hover:opacity-95 transition-opacity">
+          Unlock
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Photo or Letter Modal -->
+  <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-strong w-full max-w-xl rounded-3xl p-6 sm:p-7 max-h-[92vh] overflow-y-auto relative">
+      <button id="btn-close-add" type="button" aria-label="Close modal"
+              class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/15 flex items-center justify-center text-zinc-400 hover:text-white">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <h3 id="add-modal-heading" class="font-display text-2xl sm:text-3xl text-zinc-50 pr-10">Add Memory</h3>
+      <p class="text-xs text-zinc-400 mt-1 mb-5">Updates sync automatically across devices.</p>
+
+      <div id="add-type-switcher" class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-white/[0.04] border border-white/[0.08] mb-6">
+        <button type="button" id="tab-type-photo" class="py-2 rounded-xl text-sm font-medium transition-all bg-white/15 text-white">Photo</button>
+        <button type="button" id="tab-type-letter" class="py-2 rounded-xl text-sm font-medium transition-all text-zinc-400 hover:text-zinc-200">Unsaid Letter</button>
+      </div>
+
+      <!-- Photo Form -->
+      <form id="photo-form" class="space-y-4">
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">Photograph(s)</label>
+          <div id="photo-dropzone" role="button" tabindex="0"
+               class="relative h-48 sm:h-52 rounded-2xl border border-dashed border-white/20 bg-white/[0.02] hover:bg-white/[0.05] transition-all flex flex-col items-center justify-center overflow-hidden cursor-pointer p-4 text-center">
+            <input id="photo-file-input" type="file" accept="image/*" multiple class="hidden">
+            <img id="photo-preview" src="" alt="Preview" class="hidden absolute inset-0 w-full h-full object-cover">
+            <div id="photo-drop-prompt" class="flex flex-col items-center gap-2 relative z-10">
+              <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-[#f0d7b8]">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                </svg>
+              </div>
+              <p class="text-xs text-zinc-300">Tap or drop one or more photos</p>
+            </div>
+          </div>
+          <p id="photo-error" class="hidden text-xs text-rose-300 mt-1.5"></p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="photo-category" class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">Category</label>
+            <select id="photo-category" class="w-full rounded-xl bg-[#161220] border border-white/10 focus:border-[#f0d7b8]/60 focus:outline-none px-3.5 py-2.5 text-sm text-zinc-100">
+              <option value="Her">Her</option>
+              <option value="Us">Us</option>
+              <option value="Me">Me</option>
+            </select>
+          </div>
+          <div>
+            <label for="photo-date" class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">Date</label>
+            <input id="photo-date" type="date" class="w-full rounded-xl bg-white/[0.04] border border-white/10 focus:border-[#f0d7b8]/60 focus:outline-none px-3.5 py-2.5 text-sm text-zinc-100">
+          </div>
+          <div>
+            <label for="photo-tag" class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">Label</label>
+            <input id="photo-tag" type="text" maxlength="28" placeholder="Memory, Us, Sunset..." class="w-full rounded-xl bg-white/[0.04] border border-white/10 focus:border-[#f0d7b8]/60 focus:outline-none px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500">
+          </div>
+        </div>
+
+        <div>
+          <label for="photo-caption" class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">Caption</label>
+          <textarea id="photo-caption" rows="3" placeholder="Write what you still remember about this moment..." class="w-full rounded-xl bg-white/[0.04] border border-white/10 focus:border-[#f0d7b8]/60 focus:outline-none px-4 py-3 text-sm text-zinc-100 placeholder:text-zinc-500 resize-none"></textarea>
+        </div>
+
+        <button id="photo-submit-btn" type="submit" class="w-full py-3 rounded-full bg-gradient-to-r from-[#e6b8c4] to-[#f0d7b8] text-zinc-950 font-medium text-sm hover:opacity-95 transition-opacity">
+          Save Photo(s)
+        </button>
+      </form>
+
+      <!-- Letter Form -->
+      <form id="letter-form" class="hidden space-y-4">
+        <div>
+          <label for="letter-title" class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">Title</label>
+          <input id="letter-title" type="text" maxlength="90" placeholder="A title for this unsaid letter" class="w-full rounded-xl bg-white/[0.04] border border-white/10 focus:border-[#f0d7b8]/60 focus:outline-none px-4 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="letter-date" class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">Date</label>
+            <input id="letter-date" type="date" class="w-full rounded-xl bg-white/[0.04] border border-white/10 focus:border-[#f0d7b8]/60 focus:outline-none px-3.5 py-2.5 text-sm text-zinc-100">
+          </div>
+          <div>
+            <label for="letter-tag" class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">Tag</label>
+            <select id="letter-tag" class="w-full rounded-xl bg-[#161220] border border-white/10 focus:border-[#f0d7b8]/60 focus:outline-none px-3.5 py-2.5 text-sm text-zinc-100">
+              <option value="Regret">Regret</option>
+              <option value="Gratitude">Gratitude</option>
+              <option value="What If">What If</option>
+              <option value="Late Night">Late Night</option>
+              <option value="Closure">Closure</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="letter-message" class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">Message</label>
+          <textarea id="letter-message" rows="6" placeholder="Write everything you never got to say..." class="w-full rounded-xl bg-white/[0.04] border border-white/10 focus:border-[#f0d7b8]/60 focus:outline-none px-4 py-3 text-sm leading-relaxed text-zinc-100 placeholder:text-zinc-500 resize-none"></textarea>
+          <p id="letter-error" class="hidden text-xs text-rose-300 mt-1.5"></p>
+        </div>
+
+        <button id="letter-submit-btn" type="submit" class="w-full py-3 rounded-full bg-gradient-to-r from-[#e6b8c4] to-[#f0d7b8] text-zinc-950 font-medium text-sm hover:opacity-95 transition-opacity">
+          Save Letter
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Header Modal -->
+  <div id="header-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-strong w-full max-w-md rounded-3xl p-6 space-y-4 relative">
+      <button id="btn-close-header" type="button" aria-label="Close modal" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/15 flex items-center justify-center text-zinc-400 hover:text-white">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+      <h3 class="font-display text-2xl text-zinc-50">Edit Hero Header</h3>
+      <form id="header-form" class="space-y-4">
+        <div>
+          <label for="header-title-input" class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">Title</label>
+          <input id="header-title-input" type="text" maxlength="60" class="w-full rounded-xl bg-white/[0.04] border border-white/10 focus:border-[#f0d7b8]/60 focus:outline-none px-4 py-2.5 text-sm text-zinc-100">
+        </div>
+        <div>
+          <label for="header-subtitle-input" class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">Subtitle</label>
+          <textarea id="header-subtitle-input" rows="3" maxlength="200" class="w-full rounded-xl bg-white/[0.04] border border-white/10 focus:border-[#f0d7b8]/60 focus:outline-none px-4 py-2.5 text-sm text-zinc-100 resize-none"></textarea>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-full bg-gradient-to-r from-[#e6b8c4] to-[#f0d7b8] text-zinc-950 font-medium text-sm">Save Header</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Final Message Modal -->
+  <div id="final-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-strong w-full max-w-lg rounded-3xl p-6 sm:p-7 space-y-4 relative max-h-[92vh] overflow-y-auto">
+      <button id="btn-close-final" type="button" aria-label="Close modal" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/15 flex items-center justify-center text-zinc-400 hover:text-white">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+      <h3 class="font-display text-2xl text-zinc-50">Edit Last Message</h3>
+      <form id="final-form" class="space-y-4">
+        <div>
+          <label for="final-heading-input" class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">Heading</label>
+          <input id="final-heading-input" type="text" maxlength="90" class="w-full rounded-xl bg-white/[0.04] border border-white/10 focus:border-[#f0d7b8]/60 focus:outline-none px-4 py-2.5 text-sm text-zinc-100">
+        </div>
+        <div>
+          <label for="final-body-input" class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">Message</label>
+          <textarea id="final-body-input" rows="6" class="w-full rounded-xl bg-white/[0.04] border border-white/10 focus:border-[#f0d7b8]/60 focus:outline-none px-4 py-3 text-sm leading-relaxed text-zinc-100 resize-none"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="final-signoff-input" class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">Signature</label>
+            <input id="final-signoff-input" type="text" maxlength="60" class="w-full rounded-xl bg-white/[0.04] border border-white/10 focus:border-[#f0d7b8]/60 focus:outline-none px-4 py-2.5 text-sm text-zinc-100">
+          </div>
+          <div>
+            <label for="final-date-input" class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">Date</label>
+            <input id="final-date-input" type="date" class="w-full rounded-xl bg-white/[0.04] border border-white/10 focus:border-[#f0d7b8]/60 focus:outline-none px-3.5 py-2.5 text-sm text-zinc-100">
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-full bg-gradient-to-r from-[#e6b8c4] to-[#f0d7b8] text-zinc-950 font-medium text-sm">Save Last Message</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Full-Screen Photo Lightbox with Prev / Next -->
+  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/90 backdrop-blur-md">
+    <button id="btn-lb-prev" type="button" aria-label="Previous photo"
+            class="hidden sm:flex fixed left-4 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 items-center justify-center text-white transition-all">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" /></svg>
+    </button>
+    <button id="btn-lb-next" type="button" aria-label="Next photo"
+            class="hidden sm:flex fixed right-4 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 items-center justify-center text-white transition-all">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+    </button>
+
+    <div class="relative w-full max-w-4xl glass-strong rounded-3xl overflow-hidden grid grid-cols-1 md:grid-cols-12 max-h-[90vh]">
+      <button id="btn-close-lb" type="button" aria-label="Close lightbox"
+              class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 border border-white/15 flex items-center justify-center text-zinc-200">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+
+      <div class="md:col-span-7 bg-black/65 flex items-center justify-center max-h-[54vh] md:max-h-[85vh] overflow-hidden">
+        <img id="lb-img" src="" alt="Memory" class="w-full h-full object-contain">
+      </div>
+
+      <div class="md:col-span-5 p-6 sm:p-7 flex flex-col justify-between gap-5 overflow-y-auto">
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="lb-tag" class="px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider bg-rose-300/15 text-rose-200 border border-rose-200/20"></span>
+            <span id="lb-date" class="text-xs film-date text-amber-200/80"></span>
+          </div>
+          <p id="lb-caption" class="font-serif-editorial text-xl sm:text-2xl text-zinc-100 leading-relaxed whitespace-pre-wrap"></p>
+        </div>
+
+        <div class="pt-4 border-t border-white/10 flex items-center justify-between gap-2">
+          <div class="flex sm:hidden items-center gap-2">
+            <button id="btn-lb-prev-m" type="button" class="px-3 py-1.5 rounded-full glass text-xs text-zinc-200">← Prev</button>
+            <button id="btn-lb-next-m" type="button" class="px-3 py-1.5 rounded-full glass text-xs text-zinc-200">Next →</button>
+          </div>
+          <div class="owner-only items-center gap-2 ml-auto">
+            <button id="btn-lb-edit" type="button" class="px-3.5 py-1.5 rounded-full glass text-xs text-zinc-200 hover:bg-white/10">Edit</button>
+            <button id="btn-lb-delete" type="button" class="px-3.5 py-1.5 rounded-full text-xs text-rose-300 hover:bg-rose-500/15 border border-rose-300/20">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Letter Reader Modal with Typewriter Toggle -->
+  <div id="reader-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div class="relative w-full max-w-2xl glass-strong rounded-3xl p-6 sm:p-10 max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex items-start justify-between gap-4 mb-6">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="reader-tag" class="px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider bg-amber-200/15 text-amber-200 border border-amber-200/25"></span>
+            <span id="reader-date" class="text-xs text-zinc-400"></span>
+          </div>
+          <h3 id="reader-title" class="font-display text-2xl sm:text-3xl text-zinc-50"></h3>
+        </div>
+        <button id="btn-close-reader" type="button" aria-label="Close reader"
+                class="w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/15 flex items-center justify-center text-zinc-300 shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto pr-1 min-h-[160px]">
+        <p class="font-serif-editorial italic text-xl sm:text-2xl text-zinc-200/95 leading-relaxed whitespace-pre-wrap"><span id="reader-body"></span><span id="reader-cursor" class="hidden tw-cursor"></span></p>
+      </div>
+
+      <div class="mt-6 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs text-zinc-300">
+            <input id="toggle-tw" type="checkbox" class="accent-[#e6b8c4] w-4 h-4 rounded">
+            <span>Typewriter reveal</span>
+          </label>
+          <button id="btn-replay-tw" type="button" class="text-xs text-amber-200/85 hover:text-amber-200 underline underline-offset-4">Replay</button>
+        </div>
+        <div class="owner-only items-center gap-2">
+          <button id="btn-reader-edit" type="button" class="px-3.5 py-1.5 rounded-full glass text-xs text-zinc-200 hover:bg-white/10">Edit</button>
+          <button id="btn-reader-delete" type="button" class="px-3.5 py-1.5 rounded-full text-xs text-rose-300 hover:bg-rose-500/15 border border-rose-300/20">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-strong w-full max-w-sm rounded-2xl p-6 text-center space-y-4">
+      <p id="confirm-text" class="text-sm text-zinc-200 leading-relaxed"></p>
+      <div class="flex items-center justify-center gap-3">
+        <button id="btn-confirm-cancel" type="button" class="px-4 py-2 rounded-full glass text-xs text-zinc-300 hover:text-white">Cancel</button>
+        <button id="btn-confirm-ok" type="button" class="px-4 py-2 rounded-full bg-rose-400/20 hover:bg-rose-400/30 border border-rose-300/30 text-xs text-rose-200">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 translate-y-3 transition-all duration-300 glass-strong rounded-full px-5 py-2.5 text-xs text-zinc-100 border border-white/10"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const LETTER_TAGS = ['All', 'Regret', 'Gratitude', 'What If', 'Late Night', 'Closure'];
+    const PHOTO_CATEGORIES = ['All', 'Her', 'Us', 'Me'];
+    const SESSION_UNLOCK_KEY = 'last_effort_visitor_unlocked';
+    const LS_KEYS = {
+      config: 'last_effort_config_v2',
+      memories: 'last_effort_memories_v2'
+    };
+
+    const state = {
+      isOwner: false,
+      visitorUnlocked: false,
+      pwMode: 'unlock', // 'unlock' | 'change-owner' | 'change-visitor'
+      visitorPassword: '112722',
+      ownerPassword: '2134',
+      meta: {
+        title: 'Last Effort',
+        subtitle: 'A quiet space for the photos, memories, and unsaid feelings I never got to hand you.'
+      },
+      finalNote: {
+        heading: 'If you ever read this',
+        body: 'Thank you for every ordinary day that turned into a memory I still carry softly. I built this quiet corner not to pull you back, only so the gratitude and words left unsaid would have somewhere gentle to rest.',
+        signoff: 'Always wishing you peace,',
+        date: ''
+      },
+      photos: [],
+      letters: [],
+      activePhotoCategory: 'All',
+      activeFilter: 'All',
+      editingPhotoId: null,
+      editingLetterId: null,
+      activePhotoIndex: -1,
+      activeLetterId: null,
+      pendingImage: '',
+      pendingImages: [],
+      confirmAction: null,
+      twTimer: null,
+      useFirestore: false,
+      db: null,
+      user: null,
+      appId: typeof __app_id !== 'undefined' ? __app_id : 'last-effort-default'
+    };
+
+    function getFilteredPhotos() {
+      if (state.activePhotoCategory === 'All') return state.photos;
+      return state.photos.filter(p => (p.category || 'Us') === state.activePhotoCategory);
+    }
+
+    function formatFilmDate(iso) {
+      if (!iso) return '';
+      const p = iso.split('-');
+      if (p.length !== 3) return iso;
+      return `${p[0].slice(2)}' ${p[1]} ${p[2]}`;
+    }
+
+    function formatReadableDate(iso) {
+      if (!iso) return '';
+      const p = iso.split('-');
+      if (p.length !== 3) return iso;
+      const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      return isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    }
+
+    function readingTime(text) {
+      const words = (text || '').trim().split(/\s+/).filter(Boolean).length;
+      const mins = Math.max(1, Math.ceil(words / 180));
+      return `${mins} min read`;
+    }
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    let toastTimer = null;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-3');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0', 'translate-y-3'), 2600);
+    }
+
+    function setSyncUI(label, ok) {
+      document.getElementById('sync-label').textContent = label;
+      document.getElementById('sync-dot').className = `w-1.5 h-1.5 rounded-full ${ok ? 'bg-emerald-300/85' : 'bg-amber-300/85'}`;
+    }
+
+    function compressImage(file, maxWidth = 1000, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxWidth) {
+              height = Math.round(height * (maxWidth / width));
+              width = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /* ---------- Local Fallback Persistence ---------- */
+    function loadLocalFallback() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem(LS_KEYS.config) || 'null');
+        if (cfg) {
+          if (cfg.meta) state.meta = { ...state.meta, ...cfg.meta };
+          if (cfg.finalNote) state.finalNote = { ...state.finalNote, ...cfg.finalNote };
+          if (cfg.visitorPassword) state.visitorPassword = String(cfg.visitorPassword);
+          if (cfg.ownerPassword) state.ownerPassword = String(cfg.ownerPassword);
+        }
+        const mems = JSON.parse(localStorage.getItem(LS_KEYS.memories) || '[]');
+        if (Array.isArray(mems)) {
+          state.photos = mems.filter(m => m.type === 'photo').sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          state.letters = mems.filter(m => m.type === 'letter').sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        }
+      } catch (e) {
+        console.error('Local storage load error:', e);
+      }
+      renderAll();
+    }
+
+    function saveLocalConfig() {
+      try {
+        localStorage.setItem(LS_KEYS.config, JSON.stringify({
+          meta: state.meta,
+          finalNote: state.finalNote,
+          visitorPassword: state.visitorPassword,
+          ownerPassword: state.ownerPassword
+        }));
+      } catch (e) { console.error(e); }
+    }
+
+    function saveLocalMemories() {
+      try {
+        localStorage.setItem(LS_KEYS.memories, JSON.stringify([...state.photos, ...state.letters]));
+      } catch (e) { console.error(e); }
+    }
+
+    /* ---------- Firestore Paths ---------- */
+    function configRef() {
+      return doc(state.db, 'artifacts', state.appId, 'public', 'data', 'config', 'main');
+    }
+    function memoriesRef() {
+      return collection(state.db, 'artifacts', state.appId, 'public', 'data', 'memories');
+    }
+    function memoryRef(id) {
+      return doc(state.db, 'artifacts', state.appId, 'public', 'data', 'memories', id);
+    }
+
+    async function initDataLayer() {
+      if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+        state.useFirestore = false;
+        setSyncUI('Local preview mode', false);
+        loadLocalFallback();
+        return;
+      }
+      try {
+        const firebaseConfig = typeof __firebase_config === 'string'
+          ? JSON.parse(__firebase_config)
+          : __firebase_config;
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        state.db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        state.user = auth.currentUser;
+        if (!state.user) throw new Error('No authenticated user');
+        state.useFirestore = true;
+
+        onSnapshot(
+          configRef(),
+          (snap) => {
+            if (snap.exists()) {
+              const d = snap.data();
+              if (d.title) state.meta.title = d.title;
+              if (d.subtitle) state.meta.subtitle = d.subtitle;
+              if (d.visitorPassword) state.visitorPassword = String(d.visitorPassword);
+              if (d.ownerPassword) state.ownerPassword = String(d.ownerPassword);
+              if (d.finalNote) state.finalNote = { ...state.finalNote, ...d.finalNote };
+            }
+            renderHeaderAndFinal();
+            setSyncUI('Synced live', true);
+          },
+          (err) => {
+            console.error('Config listener error:', err);
+            setSyncUI('Sync paused', false);
+          }
+        );
+
+        onSnapshot(
+          memoriesRef(),
+          (snap) => {
+            const p = [], l = [];
+            snap.forEach(docSnap => {
+              const item = { id: docSnap.id, ...docSnap.data() };
+              if (item.type === 'letter') l.push(item);
+              else p.push(item);
+            });
+            state.photos = p.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            state.letters = l.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            renderAll();
+            setSyncUI('Synced live', true);
+          },
+          (err) => {
+            console.error('Memories listener error:', err);
+            setSyncUI('Sync paused', false);
+          }
+        );
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        state.useFirestore = false;
+        setSyncUI('Local preview mode', false);
+        loadLocalFallback();
+      }
+    }
+
+    /* ---------- Visitor Entry Gate ---------- */
+    const visitorGate = document.getElementById('visitor-gate');
+    const visitorGateCard = document.getElementById('visitor-gate-card');
+    const visitorPwInput = document.getElementById('visitor-pw-input');
+    const visitorPwError = document.getElementById('visitor-pw-error');
+
+    function unlockVisitorGate(instant = false) {
+      state.visitorUnlocked = true;
+      try { sessionStorage.setItem(SESSION_UNLOCK_KEY, '1'); } catch {}
+      if (instant) {
+        visitorGate.classList.add('hidden');
+      } else {
+        visitorGate.classList.add('opacity-0', 'pointer-events-none');
+        setTimeout(() => visitorGate.classList.add('hidden'), 650);
+      }
+    }
+
+    function checkExistingVisitorSession() {
+      try {
+        if (sessionStorage.getItem(SESSION_UNLOCK_KEY) === '1') {
+          unlockVisitorGate(true);
+        }
+      } catch {}
+    }
+
+    document.getElementById('visitor-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = visitorPwInput.value.trim();
+      if (val === state.visitorPassword) {
+        visitorPwError.classList.add('hidden');
+        unlockVisitorGate(false);
+        toast('Welcome in.');
+      } else {
+        visitorPwError.textContent = 'That date did not match. Try again.';
+        visitorPwError.classList.remove('hidden');
+        visitorGateCard.classList.remove('animate-shake');
+        void visitorGateCard.offsetWidth;
+        visitorGateCard.classList.add('animate-shake');
+        visitorPwInput.value = '';
+        visitorPwInput.focus();
+      }
+    });
+
+    /* ---------- Owner Mode & Password ---------- */
+    function setOwner(enabled) {
+      state.isOwner = enabled;
+      document.body.classList.toggle('is-owner', enabled);
+      document.getElementById('owner-lock-label').textContent = enabled ? 'Unlocked' : 'Owner';
+      document.getElementById('owner-lock-icon').innerHTML = enabled
+        ? '<path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5V6.75a4.5 4.5 0 119 0v3.75M3.75 21.75h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H3.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />'
+        : '<path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />';
+    }
+
+    const pwModal = document.getElementById('password-modal');
+    const pwCard = document.getElementById('password-card');
+    const pwInput = document.getElementById('pw-input');
+    const pwError = document.getElementById('pw-error');
+
+    function openPwModal(mode = 'unlock') {
+      state.pwMode = mode;
+      pwInput.value = '';
+      pwError.classList.add('hidden');
+      if (mode === 'change-owner') {
+        document.getElementById('pw-modal-title').textContent = 'Change Owner Password';
+        document.getElementById('pw-modal-desc').textContent = 'Choose a new owner password (at least 4 characters).';
+        document.getElementById('pw-submit-btn').textContent = 'Update Owner Password';
+      } else if (mode === 'change-visitor') {
+        document.getElementById('pw-modal-title').textContent = 'Change Visitor Password';
+        document.getElementById('pw-modal-desc').textContent = 'Choose the password required on the entry screen.';
+        document.getElementById('pw-submit-btn').textContent = 'Update Visitor Password';
+      } else {
+        document.getElementById('pw-modal-title').textContent = 'Owner Access';
+        document.getElementById('pw-modal-desc').textContent = 'Enter your owner password to manage photos and letters.';
+        document.getElementById('pw-submit-btn').textContent = 'Unlock';
+      }
+      pwModal.classList.remove('hidden');
+      pwModal.classList.add('flex');
+      setTimeout(() => pwInput.focus(), 60);
+    }
+
+    function closePwModal() {
+      pwModal.classList.add('hidden');
+      pwModal.classList.remove('flex');
+    }
+
+    document.getElementById('btn-owner-toggle').addEventListener('click', () => {
+      if (state.isOwner) {
+        setOwner(false);
+        toast('Owner mode locked.');
+      } else {
+        openPwModal('unlock');
+      }
+    });
+    document.getElementById('tb-lock').addEventListener('click', () => { setOwner(false); toast('Owner mode locked.'); });
+    document.getElementById('tb-change-visitor-pw').addEventListener('click', () => openPwModal('change-visitor'));
+    document.getElementById('tb-change-pw').addEventListener('click', () => openPwModal('change-owner'));
+    document.getElementById('btn-close-pw').addEventListener('click', closePwModal);
+    pwModal.addEventListener('click', (e) => { if (e.target === pwModal) closePwModal(); });
+
+    document.getElementById('pw-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const val = pwInput.value.trim();
+      if (state.pwMode === 'change-owner') {
+        if (val.length < 4) {
+          pwError.textContent = 'Please use at least 4 characters.';
+          pwError.classList.remove('hidden');
+          return;
+        }
+        state.ownerPassword = val;
+        if (state.useFirestore && state.user) {
+          await setDoc(configRef(), { ownerPassword: val }, { merge: true });
+        } else {
+          saveLocalConfig();
+        }
+        closePwModal();
+        toast('Owner password updated.');
+      } else if (state.pwMode === 'change-visitor') {
+        if (val.length < 4) {
+          pwError.textContent = 'Please use at least 4 characters.';
+          pwError.classList.remove('hidden');
+          return;
+        }
+        state.visitorPassword = val;
+        if (state.useFirestore && state.user) {
+          await setDoc(configRef(), { visitorPassword: val }, { merge: true });
+        } else {
+          saveLocalConfig();
+        }
+        closePwModal();
+        toast('Visitor password updated.');
+      } else {
+        if (val === state.ownerPassword) {
+          setOwner(true);
+          closePwModal();
+          toast('Owner mode unlocked.');
+        } else {
+          pwError.textContent = 'Incorrect password.';
+          pwError.classList.remove('hidden');
+          pwCard.classList.remove('animate-shake');
+          void pwCard.offsetWidth;
+          pwCard.classList.add('animate-shake');
+          pwInput.value = '';
+          pwInput.focus();
+        }
+      }
+    });
+
+    /* ---------- Header & Final Note Modals ---------- */
+    const headerModal = document.getElementById('header-modal');
+    function openHeaderModal() {
+      document.getElementById('header-title-input').value = state.meta.title;
+      document.getElementById('header-subtitle-input').value = state.meta.subtitle;
+      headerModal.classList.remove('hidden');
+      headerModal.classList.add('flex');
+    }
+    document.getElementById('tb-edit-header').addEventListener('click', openHeaderModal);
+    document.getElementById('btn-close-header').addEventListener('click', () => { headerModal.classList.add('hidden'); headerModal.classList.remove('flex'); });
+    headerModal.addEventListener('click', (e) => { if (e.target === headerModal) { headerModal.classList.add('hidden'); headerModal.classList.remove('flex'); } });
+
+    document.getElementById('header-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      state.meta.title = document.getElementById('header-title-input').value.trim() || 'Last Effort';
+      state.meta.subtitle = document.getElementById('header-subtitle-input').value.trim() || '';
+      renderHeaderAndFinal();
+      headerModal.classList.add('hidden');
+      headerModal.classList.remove('flex');
+      if (state.useFirestore && state.user) {
+        await setDoc(configRef(), { title: state.meta.title, subtitle: state.meta.subtitle }, { merge: true });
+      } else {
+        saveLocalConfig();
+      }
+      toast('Header updated.');
+    });
+
+    const finalModal = document.getElementById('final-modal');
+    function openFinalModal() {
+      document.getElementById('final-heading-input').value = state.finalNote.heading || '';
+      document.getElementById('final-body-input').value = state.finalNote.body || '';
+      document.getElementById('final-signoff-input').value = state.finalNote.signoff || '';
+      document.getElementById('final-date-input').value = state.finalNote.date || todayISO();
+      finalModal.classList.remove('hidden');
+      finalModal.classList.add('flex');
+    }
+    document.getElementById('tb-edit-final').addEventListener('click', openFinalModal);
+    document.getElementById('btn-edit-final-inline').addEventListener('click', openFinalModal);
+    document.getElementById('btn-close-final').addEventListener('click', () => { finalModal.classList.add('hidden'); finalModal.classList.remove('flex'); });
+    finalModal.addEventListener('click', (e) => { if (e.target === finalModal) { finalModal.classList.add('hidden'); finalModal.classList.remove('flex'); } });
+
+    document.getElementById('final-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      state.finalNote = {
+        heading: document.getElementById('final-heading-input').value.trim() || 'If you ever read this',
+        body: document.getElementById('final-body-input').value.trim(),
+        signoff: document.getElementById('final-signoff-input').value.trim(),
+        date: document.getElementById('final-date-input').value || ''
+      };
+      renderHeaderAndFinal();
+      finalModal.classList.add('hidden');
+      finalModal.classList.remove('flex');
+      if (state.useFirestore && state.user) {
+        await setDoc(configRef(), { finalNote: state.finalNote }, { merge: true });
+      } else {
+        saveLocalConfig();
+      }
+      toast('Last message saved.');
+    });
+
+    /* ---------- Add / Edit Photo & Letter Modal ---------- */
+    const addModal = document.getElementById('add-modal');
+    const photoForm = document.getElementById('photo-form');
+    const letterForm = document.getElementById('letter-form');
+    const tabPhoto = document.getElementById('tab-type-photo');
+    const tabLetter = document.getElementById('tab-type-letter');
+    const typeSwitcher = document.getElementById('add-type-switcher');
+
+    const defaultDropPromptHTML = `
+      <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-[#f0d7b8]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+        </svg>
+      </div>
+      <p class="text-xs text-zinc-300">Tap or drop one or more photos</p>`;
+
+    function setAddType(type) {
+      const isPhoto = type === 'photo';
+      tabPhoto.className = `py-2 rounded-xl text-sm font-medium transition-all ${isPhoto ? 'bg-white/15 text-white' : 'text-zinc-400 hover:text-zinc-200'}`;
+      tabLetter.className = `py-2 rounded-xl text-sm font-medium transition-all ${!isPhoto ? 'bg-white/15 text-white' : 'text-zinc-400 hover:text-zinc-200'}`;
+      photoForm.classList.toggle('hidden', !isPhoto);
+      letterForm.classList.toggle('hidden', isPhoto);
+    }
+
+    function openAddModal(type = 'photo', itemToEdit = null) {
+      if (!state.isOwner) { openPwModal('unlock'); return; }
+      state.editingPhotoId = null;
+      state.editingLetterId = null;
+      state.pendingImage = '';
+      state.pendingImages = [];
+      document.getElementById('photo-error').classList.add('hidden');
+      document.getElementById('letter-error').classList.add('hidden');
+      document.getElementById('photo-file-input').value = '';
+      document.getElementById('photo-drop-prompt').innerHTML = defaultDropPromptHTML;
+
+      if (type === 'photo' && itemToEdit) {
+        state.editingPhotoId = itemToEdit.id;
+        state.pendingImage = itemToEdit.image;
+        state.pendingImages = [itemToEdit.image];
+        document.getElementById('add-modal-heading').textContent = 'Edit Photo Memory';
+        typeSwitcher.classList.add('hidden');
+        setAddType('photo');
+        const prev = document.getElementById('photo-preview');
+        prev.src = itemToEdit.image;
+        prev.classList.remove('hidden');
+        document.getElementById('photo-drop-prompt').classList.add('hidden');
+        document.getElementById('photo-category').value = itemToEdit.category || 'Us';
+        document.getElementById('photo-date').value = itemToEdit.date || todayISO();
+        document.getElementById('photo-tag').value = itemToEdit.tag || 'Memory';
+        document.getElementById('photo-caption').value = itemToEdit.caption || '';
+        document.getElementById('photo-submit-btn').textContent = 'Update Photo';
+      } else if (type === 'letter' && itemToEdit) {
+        state.editingLetterId = itemToEdit.id;
+        document.getElementById('add-modal-heading').textContent = 'Edit Unsaid Letter';
+        typeSwitcher.classList.add('hidden');
+        setAddType('letter');
+        document.getElementById('letter-title').value = itemToEdit.title || '';
+        document.getElementById('letter-date').value = itemToEdit.date || todayISO();
+        document.getElementById('letter-tag').value = itemToEdit.tag || 'Regret';
+        document.getElementById('letter-message').value = itemToEdit.message || '';
+        document.getElementById('letter-submit-btn').textContent = 'Update Letter';
+      } else {
+        document.getElementById('add-modal-heading').textContent = 'Add Memory';
+        typeSwitcher.classList.remove('hidden');
+        setAddType(type);
+        document.getElementById('photo-preview').classList.add('hidden');
+        document.getElementById('photo-drop-prompt').classList.remove('hidden');
+        document.getElementById('photo-category').value = state.activePhotoCategory !== 'All' ? state.activePhotoCategory : 'Us';
+        document.getElementById('photo-date').value = todayISO();
+        document.getElementById('photo-tag').value = 'Memory';
+        document.getElementById('photo-caption').value = '';
+        document.getElementById('photo-submit-btn').textContent = 'Save Photo(s)';
+        document.getElementById('letter-title').value = '';
+        document.getElementById('letter-date').value = todayISO();
+        document.getElementById('letter-tag').value = 'Regret';
+        document.getElementById('letter-message').value = '';
+        document.getElementById('letter-submit-btn').textContent = 'Save Letter';
+      }
+
+      addModal.classList.remove('hidden');
+      addModal.classList.add('flex');
+    }
+
+    function closeAddModal() {
+      addModal.classList.add('hidden');
+      addModal.classList.remove('flex');
+      state.editingPhotoId = null;
+      state.editingLetterId = null;
+    }
+
+    document.getElementById('tb-add-photo').addEventListener('click', () => openAddModal('photo'));
+    document.getElementById('tb-add-letter').addEventListener('click', () => openAddModal('letter'));
+    document.getElementById('btn-close-add').addEventListener('click', closeAddModal);
+    addModal.addEventListener('click', (e) => { if (e.target === addModal) closeAddModal(); });
+    tabPhoto.addEventListener('click', () => setAddType('photo'));
+    tabLetter.addEventListener('click', () => setAddType('letter'));
+
+    /* Photo Dropzone & Compression (Multi-Select Enabled) */
+    const dropzone = document.getElementById('photo-dropzone');
+    const fileInput = document.getElementById('photo-file-input');
+
+    async function handleFiles(fileList) {
+      const files = Array.from(fileList || []).filter(f => f && f.type.startsWith('image/'));
+      if (!files.length) return;
+      try {
+        const compressedList = [];
+        for (const file of files) {
+          compressedList.push(await compressImage(file, 1000, 0.72));
+        }
+        state.pendingImages = state.editingPhotoId ? [compressedList[0]] : compressedList;
+        state.pendingImage = state.pendingImages[0];
+
+        const prev = document.getElementById('photo-preview');
+        prev.src = state.pendingImage;
+        prev.classList.remove('hidden');
+
+        const prompt = document.getElementById('photo-drop-prompt');
+        if (state.pendingImages.length > 1) {
+          prompt.classList.remove('hidden');
+          prompt.innerHTML = `<p class="relative z-10 px-3 py-1 rounded-full bg-black/75 text-xs text-amber-100">${state.pendingImages.length} photos selected</p>`;
+        } else {
+          prompt.classList.add('hidden');
+        }
+        document.getElementById('photo-error').classList.add('hidden');
+      } catch {
+        toast('Could not process one or more images.');
+      }
+    }
+
+    dropzone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => { if (e.target.files.length) handleFiles(e.target.files); });
+    ['dragenter', 'dragover'].forEach(ev => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add('drop-active'); }));
+    ['dragleave', 'drop'].forEach(ev => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove('drop-active'); }));
+    dropzone.addEventListener('drop', (e) => { if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files); });
+
+    photoForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.pendingImage) {
+        const err = document.getElementById('photo-error');
+        err.textContent = 'Please select or drop at least one photo first.';
+        err.classList.remove('hidden');
+        return;
+      }
+      const btn = document.getElementById('photo-submit-btn');
+      btn.disabled = true;
+      try {
+        const payload = {
+          type: 'photo',
+          image: state.pendingImage,
+          category: document.getElementById('photo-category').value || 'Us',
+          date: document.getElementById('photo-date').value || todayISO(),
+          tag: document.getElementById('photo-tag').value.trim() || 'Memory',
+          caption: document.getElementById('photo-caption').value.trim()
+        };
+        if (state.editingPhotoId) {
+          if (state.useFirestore && state.user) {
+            await updateDoc(memoryRef(state.editingPhotoId), payload);
+          } else {
+            const idx = state.photos.findIndex(p => p.id === state.editingPhotoId);
+            if (idx !== -1) state.photos[idx] = { ...state.photos[idx], ...payload };
+            saveLocalMemories();
+            renderAll();
+          }
+          toast('Photo updated.');
+        } else {
+          const imagesToSave = state.pendingImages.length ? state.pendingImages : [state.pendingImage];
+          const baseTime = Date.now();
+          for (let i = 0; i < imagesToSave.length; i++) {
+            const itemPayload = {
+              ...payload,
+              image: imagesToSave[i],
+              createdAt: baseTime + i
+            };
+            if (state.useFirestore && state.user) {
+              await addDoc(memoriesRef(), itemPayload);
+            } else {
+              state.photos.unshift({ id: `${baseTime}_${i}`, ...itemPayload });
+            }
+          }
+          if (!state.useFirestore || !state.user) {
+            saveLocalMemories();
+            renderAll();
+          }
+          toast(imagesToSave.length > 1 ? `${imagesToSave.length} photos added.` : 'Photo added.');
+        }
+        closeAddModal();
+      } catch (err) {
+        console.error(err);
+        toast('Could not save photo.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    letterForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const message = document.getElementById('letter-message').value.trim();
+      if (!message) {
+        const err = document.getElementById('letter-error');
+        err.textContent = 'Please write your message before saving.';
+        err.classList.remove('hidden');
+        return;
+      }
+      const btn = document.getElementById('letter-submit-btn');
+      btn.disabled = true;
+      try {
+        const payload = {
+          type: 'letter',
+          title: document.getElementById('letter-title').value.trim() || 'Unsaid thought',
+          date: document.getElementById('letter-date').value || todayISO(),
+          tag: document.getElementById('letter-tag').value,
+          message
+        };
+        if (state.editingLetterId) {
+          if (state.useFirestore && state.user) {
+            await updateDoc(memoryRef(state.editingLetterId), payload);
+          } else {
+            const idx = state.letters.findIndex(l => l.id === state.editingLetterId);
+            if (idx !== -1) state.letters[idx] = { ...state.letters[idx], ...payload };
+            saveLocalMemories();
+            renderAll();
+          }
+          toast('Letter updated.');
+        } else {
+          payload.createdAt = Date.now();
+          if (state.useFirestore && state.user) {
+            await addDoc(memoriesRef(), payload);
+          } else {
+            state.letters.unshift({ id: String(Date.now()), ...payload });
+            saveLocalMemories();
+            renderAll();
+          }
+          toast('Letter saved.');
+        }
+        closeAddModal();
+      } catch (err) {
+        console.error(err);
+        toast('Could not save letter.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    /* ---------- Renderers ---------- */
+    function renderHeaderAndFinal() {
+      document.getElementById('hero-title').textContent = state.meta.title;
+      document.getElementById('hero-subtitle').textContent = state.meta.subtitle;
+      document.title = state.meta.title;
+
+      document.getElementById('final-heading').textContent = state.finalNote.heading || 'If you ever read this';
+      document.getElementById('final-body').textContent = state.finalNote.body || '';
+      document.getElementById('final-signoff').textContent = state.finalNote.signoff || 'Always wishing you peace,';
+      document.getElementById('final-date').textContent = formatReadableDate(state.finalNote.date);
+      document.getElementById('memory-stats-text').textContent = `${state.photos.length} Photos • ${state.letters.length} Unsaid Letters`;
+    }
+
+    function renderAll() {
+      renderHeaderAndFinal();
+      // Photo library category filter tabs
+      document.getElementById('photo-filters').innerHTML = PHOTO_CATEGORIES.map(cat => {
+        const active = state.activePhotoCategory === cat;
+        const count = cat === 'All'
+          ? state.photos.length
+          : state.photos.filter(p => (p.category || 'Us') === cat).length;
+        return `<button type="button" data-photo-filter="${esc(cat)}" class="px-4 py-1.5 rounded-full text-xs transition-all inline-flex items-center gap-1.5 ${active ? 'bg-gradient-to-r from-[#e6b8c4]/25 to-[#f0d7b8]/25 text-amber-100 border border-[#f0d7b8]/40' : 'glass text-zinc-400 hover:text-zinc-100'}">${esc(cat)} <span class="text-[10px] opacity-75">${count}</span></button>`;
+      }).join('');
+
+      // Gallery
+      const visiblePhotos = getFilteredPhotos();
+      const gal = document.getElementById('gallery-container');
+      if (visiblePhotos.length === 0) {
+        gal.innerHTML = `
+          <div class="glass rounded-3xl py-16 px-6 text-center max-w-xl mx-auto">
+            <p class="font-display text-2xl text-zinc-100">${state.activePhotoCategory === 'All' ? 'No photos yet' : `No photos in "${esc(state.activePhotoCategory)}" yet`}</p>
+            <p class="text-sm text-zinc-400 mt-2">Photographs added from Owner Mode will appear here as tilted Polaroids.</p>
+          </div>`;
+      } else {
+        gal.innerHTML = `<div class="masonry-grid">${visiblePhotos.map((p, i) => {
+          const tilt = i % 3 === 0 ? 'sm:-rotate-1' : (i % 3 === 1 ? 'sm:rotate-1' : 'sm:-rotate-[0.6deg]');
+          return `
+            <article class="masonry-item">
+              <div class="polaroid-card ${tilt} rounded-md p-3 pb-5 cursor-pointer relative group" data-open-photo="${i}">
+                <div class="relative overflow-hidden rounded-sm bg-zinc-900">
+                  <img src="${p.image}" alt="${esc(p.caption || 'Memory')}" class="w-full h-auto object-cover transition-transform duration-700 group-hover:scale-[1.03]">
+                  <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9px] uppercase tracking-wider bg-black/60 backdrop-blur-sm text-amber-100/95">${esc(p.category || 'Us')}</span>
+                  <div class="owner-only absolute top-2 right-2 items-center gap-1.5">
+                    <button type="button" data-edit-photo="${p.id}" aria-label="Edit photo" class="w-7 h-7 rounded-full bg-black/70 hover:bg-amber-600/80 text-white flex items-center justify-center">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" /></svg>
+                    </button>
+                    <button type="button" data-delete-photo="${p.id}" aria-label="Delete photo" class="w-7 h-7 rounded-full bg-black/70 hover:bg-rose-600/85 text-white flex items-center justify-center">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="mt-3 px-1">
+                  <p class="font-serif-editorial text-lg text-zinc-800 leading-snug line-clamp-2">${esc(p.caption || 'Untitled moment')}</p>
+                  <div class="mt-2 flex items-center justify-between text-[11px]">
+                    <span class="film-date">${esc(formatFilmDate(p.date))}</span>
+                    <span class="uppercase tracking-wider text-zinc-500">${esc(p.tag || 'Memory')}</span>
+                  </div>
+                </div>
+              </div>
+            </article>`;
+        }).join('')}</div>`;
+      }
+
+      // Letter filters
+      document.getElementById('letter-filters').innerHTML = LETTER_TAGS.map(tag => {
+        const active = state.activeFilter === tag;
+        return `<button type="button" data-filter="${esc(tag)}" class="px-4 py-1.5 rounded-full text-xs transition-all ${active ? 'bg-gradient-to-r from-[#e6b8c4]/25 to-[#f0d7b8]/25 text-amber-100 border border-[#f0d7b8]/40' : 'glass text-zinc-400 hover:text-zinc-100'}">${esc(tag)}</button>`;
+      }).join('');
+
+      // Letters grid
+      const filtered = state.activeFilter === 'All'
+        ? state.letters
+        : state.letters.filter(l => l.tag === state.activeFilter);
+
+      const lettersEl = document.getElementById('letters-container');
+      if (filtered.length === 0) {
+        lettersEl.innerHTML = `
+          <div class="glass rounded-3xl py-16 px-6 text-center max-w-xl mx-auto">
+            <p class="font-display text-2xl text-zinc-100">${state.activeFilter === 'All' ? 'No unsaid letters yet' : `No "${esc(state.activeFilter)}" letters yet`}</p>
+            <p class="text-sm text-zinc-400 mt-2">Letters written from Owner Mode will appear here to be read quietly.</p>
+          </div>`;
+      } else {
+        lettersEl.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">${filtered.map(l => `
+          <article class="letter-card rounded-2xl p-6 cursor-pointer flex flex-col justify-between gap-4 relative" data-open-letter="${esc(l.id)}">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider bg-amber-200/15 text-amber-200 border border-amber-200/25">${esc(l.tag || 'Unsaid')}</span>
+                <span class="text-[11px] text-zinc-400">${esc(readingTime(l.message))}</span>
+              </div>
+              <h3 class="font-display text-xl text-zinc-50 leading-snug line-clamp-2">${esc(l.title || 'Unsaid thought')}</h3>
+              <p class="font-serif-editorial italic text-lg text-zinc-300/85 line-clamp-3 leading-relaxed">${esc(l.message || '')}</p>
+            </div>
+            <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+              <span class="text-xs text-zinc-400">${esc(formatReadableDate(l.date))}</span>
+              <div class="owner-only items-center gap-1.5">
+                <button type="button" data-edit-letter="${esc(l.id)}" aria-label="Edit letter" class="w-7 h-7 rounded-full bg-white/10 hover:bg-amber-600/80 text-white flex items-center justify-center">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" /></svg>
+                </button>
+                <button type="button" data-delete-letter="${esc(l.id)}" aria-label="Delete letter" class="w-7 h-7 rounded-full bg-white/10 hover:bg-rose-600/85 text-white flex items-center justify-center">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+              </div>
+            </div>
+          </article>`).join('')}</div>`;
+      }
+    }
+
+    /* ---------- Confirm Modal ---------- */
+    const confirmModal = document.getElementById('confirm-modal');
+    function askConfirm(message, onOk) {
+      document.getElementById('confirm-text').textContent = message;
+      state.confirmAction = onOk;
+      confirmModal.classList.remove('hidden');
+      confirmModal.classList.add('flex');
+    }
+    function closeConfirm() {
+      confirmModal.classList.add('hidden');
+      confirmModal.classList.remove('flex');
+      state.confirmAction = null;
+    }
+    document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirm);
+    document.getElementById('btn-confirm-ok').addEventListener('click', async () => {
+      const fn = state.confirmAction;
+      closeConfirm();
+      if (fn) await fn();
+    });
+    confirmModal.addEventListener('click', (e) => { if (e.target === confirmModal) closeConfirm(); });
+
+    /* ---------- Photo Lightbox ---------- */
+    const lbModal = document.getElementById('lightbox-modal');
+    function showLightbox(index) {
+      const photos = getFilteredPhotos();
+      if (!photos.length) return;
+      state.activePhotoIndex = (index + photos.length) % photos.length;
+      const p = photos[state.activePhotoIndex];
+      document.getElementById('lb-img').src = p.image;
+      document.getElementById('lb-tag').textContent = p.tag || 'Memory';
+      document.getElementById('lb-date').textContent = formatFilmDate(p.date);
+      document.getElementById('lb-caption').textContent = p.caption || '';
+      lbModal.classList.remove('hidden');
+      lbModal.classList.add('flex');
+    }
+    function closeLightbox() {
+      lbModal.classList.add('hidden');
+      lbModal.classList.remove('flex');
+      state.activePhotoIndex = -1;
+    }
+    document.getElementById('btn-close-lb').addEventListener('click', closeLightbox);
+    document.getElementById('btn-lb-prev').addEventListener('click', () => showLightbox(state.activePhotoIndex - 1));
+    document.getElementById('btn-lb-next').addEventListener('click', () => showLightbox(state.activePhotoIndex + 1));
+    document.getElementById('btn-lb-prev-m').addEventListener('click', () => showLightbox(state.activePhotoIndex - 1));
+    document.getElementById('btn-lb-next-m').addEventListener('click', () => showLightbox(state.activePhotoIndex + 1));
+    lbModal.addEventListener('click', (e) => { if (e.target === lbModal) closeLightbox(); });
+    document.getElementById('btn-lb-edit').addEventListener('click', () => {
+      const p = getFilteredPhotos()[state.activePhotoIndex];
+      if (!p) return;
+      closeLightbox();
+      openAddModal('photo', p);
+    });
+    document.getElementById('btn-lb-delete').addEventListener('click', () => {
+      const p = getFilteredPhotos()[state.activePhotoIndex];
+      if (!p || !state.isOwner) return;
+      askConfirm('Remove this photo from Last Effort?', async () => {
+        if (state.useFirestore && state.user) await deleteDoc(memoryRef(p.id));
+        else { state.photos = state.photos.filter(x => x.id !== p.id); saveLocalMemories(); renderAll(); }
+        closeLightbox();
+        toast('Photo removed.');
+      });
+    });
+
+    /* ---------- Letter Reader & Typewriter ---------- */
+    const readerModal = document.getElementById('reader-modal');
+    const readerBody = document.getElementById('reader-body');
+    const readerCursor = document.getElementById('reader-cursor');
+    const toggleTw = document.getElementById('toggle-tw');
+
+    function stopTw() {
+      if (state.twTimer) {
+        clearInterval(state.twTimer);
+        state.twTimer = null;
+      }
+      readerCursor.classList.add('hidden');
+    }
+
+    function playReader(text, forceTypewriter = false) {
+      stopTw();
+      const useTw = forceTypewriter || toggleTw.checked;
+      if (!useTw) {
+        readerBody.textContent = text || '';
+        return;
+      }
+      readerBody.textContent = '';
+      readerCursor.classList.remove('hidden');
+      let i = 0;
+      const content = text || '';
+      state.twTimer = setInterval(() => {
+        if (i < content.length) {
+          readerBody.textContent += content[i++];
+        } else {
+          stopTw();
+        }
+      }, 22);
+    }
+
+    function openReader(id) {
+      const l = state.letters.find(x => x.id === id);
+      if (!l) return;
+      state.activeLetterId = l.id;
+      document.getElementById('reader-tag').textContent = l.tag || 'Unsaid';
+      document.getElementById('reader-date').textContent = formatReadableDate(l.date);
+      document.getElementById('reader-title').textContent = l.title || 'Unsaid thought';
+      readerModal.classList.remove('hidden');
+      readerModal.classList.add('flex');
+      playReader(l.message);
+    }
+
+    function closeReader() {
+      stopTw();
+      readerModal.classList.add('hidden');
+      readerModal.classList.remove('flex');
+      state.activeLetterId = null;
+    }
+
+    toggleTw.addEventListener('change', () => {
+      const l = state.letters.find(x => x.id === state.activeLetterId);
+      if (l) playReader(l.message);
+    });
+    document.getElementById('btn-replay-tw').addEventListener('click', () => {
+      const l = state.letters.find(x => x.id === state.activeLetterId);
+      if (l) playReader(l.message, true);
+    });
+    document.getElementById('btn-close-reader').addEventListener('click', closeReader);
+    readerModal.addEventListener('click', (e) => { if (e.target === readerModal) closeReader(); });
+    document.getElementById('btn-reader-edit').addEventListener('click', () => {
+      const l = state.letters.find(x => x.id === state.activeLetterId);
+      if (!l) return;
+      closeReader();
+      openAddModal('letter', l);
+    });
+    document.getElementById('btn-reader-delete').addEventListener('click', () => {
+      const id = state.activeLetterId;
+      if (!id || !state.isOwner) return;
+      askConfirm('Delete this unsaid letter permanently?', async () => {
+        if (state.useFirestore && state.user) await deleteDoc(memoryRef(id));
+        else { state.letters = state.letters.filter(x => x.id !== id); saveLocalMemories(); renderAll(); }
+        closeReader();
+        toast('Letter deleted.');
+      });
+    });
+
+    /* ---------- Keepsake Seal & Ember Release Animation ---------- */
+    const keepsakeCard = document.getElementById('keepsake-card');
+    const btnSeal = document.getElementById('btn-seal-close');
+    const btnEmbers = document.getElementById('btn-release-embers');
+    const btnRestore = document.getElementById('btn-restore-keepsake');
+
+    btnSeal.addEventListener('click', () => {
+      keepsakeCard.style.boxShadow = '0 0 60px rgba(200, 155, 110, 0.28), inset 0 0 40px rgba(168, 85, 111, 0.14)';
+      toast('Sealed and held close.');
+    });
+
+    const emberCanvas = document.getElementById('ember-canvas');
+    const emberCtx = emberCanvas.getContext('2d');
+    let embers = [];
+    let emberRunning = false;
+
+    function launchEmbers() {
+      emberCanvas.width = window.innerWidth;
+      emberCanvas.height = window.innerHeight;
+      const rect = keepsakeCard.getBoundingClientRect();
+      embers = Array.from({ length: 120 }, () => ({
+        x: rect.left + Math.random() * rect.width,
+        y: rect.top + Math.random() * rect.height,
+        r: Math.random() * 3.2 + 1.2,
+        vx: (Math.random() - 0.5) * 1.8,
+        vy: -(Math.random() * 2.6 + 1.1),
+        alpha: Math.random() * 0.85 + 0.2,
+        decay: Math.random() * 0.008 + 0.005,
+        hue: Math.random() > 0.45 ? '#f0d7b8' : '#e6b8c4'
+      }));
+      keepsakeCard.style.opacity = '0.28';
+      keepsakeCard.style.filter = 'blur(3px)';
+      btnSeal.classList.add('hidden');
+      btnEmbers.classList.add('hidden');
+      btnRestore.classList.remove('hidden');
+
+      if (!emberRunning) {
+        emberRunning = true;
+        const step = () => {
+          emberCtx.clearRect(0, 0, emberCanvas.width, emberCanvas.height);
+          embers = embers.filter(e => e.alpha > 0.02);
+          for (const e of embers) {
+            e.x += e.vx;
+            e.y += e.vy;
+            e.vx += (Math.random() - 0.5) * 0.06;
+            e.alpha -= e.decay;
+            emberCtx.beginPath();
+            emberCtx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+            emberCtx.globalAlpha = Math.max(0, e.alpha);
+            emberCtx.fillStyle = e.hue;
+            emberCtx.fill();
+          }
+          emberCtx.globalAlpha = 1;
+          if (embers.length > 0) requestAnimationFrame(step);
+          else { emberRunning = false; emberCtx.clearRect(0, 0, emberCanvas.width, emberCanvas.height); }
+        };
+        requestAnimationFrame(step);
+      }
+      toast('Released softly into the night.');
+    }
+
+    btnEmbers.addEventListener('click', launchEmbers);
+    btnRestore.addEventListener('click', () => {
+      keepsakeCard.style.opacity = '1';
+      keepsakeCard.style.filter = 'none';
+      btnSeal.classList.remove('hidden');
+      btnEmbers.classList.remove('hidden');
+      btnRestore.classList.add('hidden');
+    });
+
+    /* ---------- Delegated Clicks & Smooth Scroll ---------- */
+    document.body.addEventListener('click', (e) => {
+      const navBtn = e.target.closest('[data-nav]');
+      if (navBtn) {
+        const target = navBtn.dataset.nav;
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.nav === target));
+        const sec = document.getElementById(`section-${target}`);
+        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      if (e.target.closest('[data-scroll-top]')) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const addBtn = e.target.closest('[data-open-add]');
+      if (addBtn) { openAddModal(addBtn.dataset.openAdd); return; }
+
+      const photoFilterBtn = e.target.closest('[data-photo-filter]');
+      if (photoFilterBtn) { state.activePhotoCategory = photoFilterBtn.dataset.photoFilter; renderAll(); return; }
+
+      const filterBtn = e.target.closest('[data-filter]');
+      if (filterBtn) { state.activeFilter = filterBtn.dataset.filter; renderAll(); return; }
+
+      const editPhoto = e.target.closest('[data-edit-photo]');
+      if (editPhoto) {
+        e.stopPropagation();
+        const p = state.photos.find(x => x.id === editPhoto.dataset.editPhoto);
+        if (p) openAddModal('photo', p);
+        return;
+      }
+      const delPhoto = e.target.closest('[data-delete-photo]');
+      if (delPhoto) {
+        e.stopPropagation();
+        const id = delPhoto.dataset.deletePhoto;
+        askConfirm('Remove this photo from Last Effort?', async () => {
+          if (state.useFirestore && state.user) await deleteDoc(memoryRef(id));
+          else { state.photos = state.photos.filter(x => x.id !== id); saveLocalMemories(); renderAll(); }
+          toast('Photo removed.');
+        });
+        return;
+      }
+      const openPhoto = e.target.closest('[data-open-photo]');
+      if (openPhoto) { showLightbox(Number(openPhoto.dataset.openPhoto)); return; }
+
+      const editLetter = e.target.closest('[data-edit-letter]');
+      if (editLetter) {
+        e.stopPropagation();
+        const l = state.letters.find(x => x.id === editLetter.dataset.editLetter);
+        if (l) openAddModal('letter', l);
+        return;
+      }
+      const delLetter = e.target.closest('[data-delete-letter]');
+      if (delLetter) {
+        e.stopPropagation();
+        const id = delLetter.dataset.deleteLetter;
+        askConfirm('Delete this unsaid letter permanently?', async () => {
+          if (state.useFirestore && state.user) await deleteDoc(memoryRef(id));
+          else { state.letters = state.letters.filter(x => x.id !== id); saveLocalMemories(); renderAll(); }
+          toast('Letter deleted.');
+        });
+        return;
+      }
+      const openLetter = e.target.closest('[data-open-letter]');
+      if (openLetter) { openReader(openLetter.dataset.openLetter); }
+    });
+
+    /* ---------- Ambient Stardust & Bokeh Canvas ---------- */
+    const starCanvas = document.getElementById('stardust-canvas');
+    const starCtx = starCanvas.getContext('2d');
+    let stars = [];
+
+    function initStars() {
+      starCanvas.width = window.innerWidth;
+      starCanvas.height = window.innerHeight;
+      const count = Math.min(Math.floor((starCanvas.width * starCanvas.height) / 14000), 90);
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * starCanvas.width,
+        y: Math.random() * starCanvas.height,
+        r: Math.random() * 1.9 + 0.4,
+        vx: (Math.random() - 0.5) * 0.14,
+        vy: -Math.random() * 0.16 - 0.04,
+        alpha: Math.random() * 0.42 + 0.1,
+        phase: Math.random() * Math.PI * 2,
+        warm: Math.random() > 0.4
+      }));
+    }
+
+    function animateStars() {
+      starCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+      for (const s of stars) {
+        s.x += s.vx;
+        s.y += s.vy;
+        s.phase += 0.011;
+        if (s.y < -10) { s.y = starCanvas.height + 10; s.x = Math.random() * starCanvas.width; }
+        if (s.x < -10) s.x = starCanvas.width + 10;
+        if (s.x > starCanvas.width + 10) s.x = -10;
+        const a = s.alpha * (0.55 + 0.45 * Math.sin(s.phase));
+        starCtx.beginPath();
+        starCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        starCtx.fillStyle = s.warm ? `rgba(240, 215, 184, ${a.toFixed(3)})` : `rgba(230, 184, 196, ${a.toFixed(3)})`;
+        starCtx.fill();
+      }
+      requestAnimationFrame(animateStars);
+    }
+
+    window.addEventListener('resize', initStars);
+    window.addEventListener('load', () => {
+      checkExistingVisitorSession();
+      initStars();
+      animateStars();
+      renderAll();
+      initDataLayer();
+    });
+  </script>
+</body>
+</html>
